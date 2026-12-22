@@ -11,8 +11,28 @@ android {
         applicationId 'ir.darsyar.study'
         minSdk 26
         targetSdk 35
-        versionCode 2
-        versionName '1.1'
+        versionCode 3
+        versionName '1.1.1'
+        resourceConfigurations += ['fa', 'en']
+    }
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            // Opt in only for updates to existing locally signed 1.0/1.1 APKs.
+            if (providers.gradleProperty('localUpdate').orNull == 'true') {
+                signingConfig signingConfigs.debug
+            }
+        }
+    }
+    splits {
+        abi {
+            enable providers.gradleProperty('splitApks').orNull == 'true'
+            reset()
+            include 'arm64-v8a', 'armeabi-v7a', 'x86_64', 'x86'
+            universalApk true
+        }
     }
     buildFeatures { compose true }
     testOptions {
