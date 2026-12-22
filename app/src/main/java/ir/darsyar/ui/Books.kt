@@ -12,7 +12,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.*
 import androidx.compose.ui.draw.*
 import androidx.compose.ui.graphics.*
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.*
@@ -23,7 +22,6 @@ import ir.darsyar.*
 import ir.darsyar.R
 import ir.darsyar.data.*
 import ir.darsyar.domain.*
-import java.time.LocalDate
 import kotlinx.coroutines.*
 
 val margins = PaddingValues(start = 15.dp, end = 15.dp, top = 14.dp, bottom = 124.dp)
@@ -217,7 +215,7 @@ fun Shelf(home: Boolean = false) {
                                             )
                                         }
                                     }
-                                    if (b.exam != null) Hint(b.countdown(LocalDate.now()), Danger)
+                                    if (b.exam != null) ExamBadge(b)
                                     if (b.image.isNotBlank())
                                         Text(
                                             b.name,
@@ -365,7 +363,6 @@ fun BookEditor(row: ShelfBook, close: () -> Unit) {
     var b by rememberSaveable { mutableStateOf(row.book) }
     var loadingCover by remember { mutableStateOf(false) }
     var chapter by rememberSaveable { mutableStateOf("") }
-    val ctx = LocalContext.current
     Sheet(if (row.id == 0L) "افزودن کتاب جدید" else "ویرایش کتاب", close) {
         Field("نام کتاب", b.name) { b = b.copy(name = it) }
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.Center) {
@@ -403,29 +400,8 @@ fun BookEditor(row: ShelfBook, close: () -> Unit) {
                 }
             }
         }
-        Rail {
-            Action(
-                b.exam?.let { LocalDate.ofEpochDay(it).fa() } ?: "تاریخ امتحان",
-                id = R.drawable.recent,
-            ) {
-                val date = b.exam?.let { LocalDate.ofEpochDay(it) } ?: LocalDate.now()
-                android.app
-                    .DatePickerDialog(
-                        ctx,
-                        { _, y, m, d -> b = b.copy(exam = LocalDate.of(y, m + 1, d).toEpochDay()) },
-                        date.year,
-                        date.monthValue - 1,
-                        date.dayOfMonth,
-                    )
-                    .apply {
-                        setTitle("روز امتحان • میلادی")
-                        window?.decorView?.layoutDirection = android.view.View.LAYOUT_DIRECTION_RTL
-                        setButton(-1, "انتخاب", this)
-                        setButton(-2, "لغو", this)
-                        show()
-                    }
-            }
-            if (b.exam != null) Action("پاک کردن") { b = b.copy(exam = null) }
+        ExamPicker(b.exam, b.examMinute) { date, time ->
+            b = b.copy(exam = date, examMinute = time)
         }
         Title("فصل‌ها", R.drawable.note, 17)
         b.chapters.forEachIndexed { i, c ->

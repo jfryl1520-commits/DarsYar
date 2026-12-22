@@ -33,6 +33,7 @@ internal object Archive {
                     .put("chapters", Chapters().encode(b.chapters))
                     .put("pinned", b.pinned)
                     .put("exam", b.exam)
+                    .put("examMinute", b.examMinute)
                     .put("highest", b.highest)
                     .put("finished", b.finished)
             val records = JSONArray()
@@ -123,6 +124,9 @@ internal object Archive {
                                     chapters = Chapters().decode(o.getString("chapters")),
                                     pinned = o.getBoolean("pinned"),
                                     exam = if (o.has("exam")) o.getLong("exam") else null,
+                                    examMinute =
+                                        if (o.isNull("examMinute")) null
+                                        else o.getInt("examMinute"),
                                     highest = o.getInt("highest"),
                                     finished = o.getBoolean("finished"),
                                     websiteId = o.getString("web"),
@@ -135,6 +139,7 @@ internal object Archive {
                                     b.color in -1..12
                             )
                             require(b.page in 0..b.total && b.highest >= b.page)
+                            b.examMinute?.let { require(b.exam != null && it in 0..1439) }
                             b.exam?.let {
                                 require(java.time.LocalDate.ofEpochDay(it).year in 1..9999)
                             }

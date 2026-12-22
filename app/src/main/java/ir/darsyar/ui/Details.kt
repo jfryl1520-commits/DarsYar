@@ -24,7 +24,6 @@ import ir.darsyar.R
 import ir.darsyar.data.*
 import ir.darsyar.domain.*
 import java.io.File
-import java.time.LocalDate
 import kotlinx.coroutines.*
 
 @Composable
@@ -59,7 +58,7 @@ fun Details(row: ShelfBook, back: () -> Unit) {
                     Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(7.dp)) {
                         Title(b.name, size = 19)
                         Hint(subjects[b.topic].title)
-                        if (b.exam != null) Hint(b.countdown(LocalDate.now()), Danger)
+                        if (b.exam != null) ExamBadge(b)
                         Hint(
                             if (b.total > 0)
                                 "صفحهٔ ${b.page.fa()} از ${b.total.fa()} • ${b.progress.fa()}٪"

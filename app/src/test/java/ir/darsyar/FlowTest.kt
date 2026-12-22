@@ -9,6 +9,7 @@ import ir.darsyar.data.Archive
 import ir.darsyar.data.settings
 import ir.darsyar.domain.Kind
 import ir.darsyar.domain.Profile
+import ir.darsyar.ui.Solar
 import ir.darsyar.ui.decode
 import ir.darsyar.ui.drawPages
 import java.io.File
@@ -120,10 +121,18 @@ class FlowTest {
             ui.onAllNodesWithText("حذف عکس").fetchSemanticsNodes().isNotEmpty()
         }
         ui.onNode(hasSetTextAction() and hasText("کل صفحات")).performTextInput("10")
+        tap("تاریخ و ساعت امتحان")
+        ui.onNodeWithTag("solarDay12").performScrollTo().performClick()
+        ui.onNodeWithTag("examHour").performScrollTo().performTextInput("۰۹")
+        ui.onNodeWithTag("examMinute").performScrollTo().performTextInput("۳۵")
+        tap("تأیید تاریخ و ساعت")
         tap("ذخیرهٔ کتاب")
         ui.onNodeWithText("ذخیرهٔ کتاب").assertDoesNotExist()
         awaitState { vm.state.value.books.isNotEmpty() }
         val cover = vm.state.value.books.single().book.image
+        val saved = vm.state.value.books.single().book
+        assertEquals(12, Solar.from(requireNotNull(saved.exam)).day)
+        assertEquals(575, saved.examMinute)
         assertArrayEquals(bytes, File(cover).readBytes())
         val thumb = requireNotNull(decode(cover, 200))
         assertTrue(thumb.width in 1..300)
@@ -132,6 +141,7 @@ class FlowTest {
         ui.waitForIdle()
         ui.onNodeWithTag("shelf").performScrollToNode(hasText("فیزیک"))
         tap("فیزیک")
+        ui.onNodeWithText("۰۹:۳۵", substring = true).assertExists()
         tap("صفحهٔ ۱ رو خوندم")
         awaitState { vm.state.value.books.single().book.page == 1 }
         assertEquals(cover, vm.state.value.books.single().book.image)

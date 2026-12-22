@@ -89,7 +89,7 @@ interface LibraryDao {
 
 @Database(
     entities = [ShelfBook::class, Record::class, Event::class],
-    version = 1,
+    version = 2,
     exportSchema = false,
 )
 @TypeConverters(Chapters::class)
@@ -99,8 +99,18 @@ abstract class Library : RoomDatabase() {
 
 internal val Context.settings by preferencesDataStore("preferences")
 
+internal val addExamTime =
+    object : androidx.room.migration.Migration(1, 2) {
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE books ADD COLUMN examMinute INTEGER")
+        }
+    }
+
 class Repository(private val context: Context) {
-    private val db = Room.databaseBuilder(context, Library::class.java, "study.db").build()
+    private val db =
+        Room.databaseBuilder(context, Library::class.java, "study.db")
+            .addMigrations(addExamTime)
+            .build()
     private val dao = db.dao()
     val books = dao.books()
     val entries = dao.records()

@@ -89,6 +89,7 @@ data class Book(
     val chapters: List<Chapter> = emptyList(),
     val pinned: Boolean = false,
     val exam: Long? = null,
+    val examMinute: Int? = null,
     val highest: Int = 0,
     val finished: Boolean = false,
     val websiteId: String = "",
@@ -116,9 +117,26 @@ data class Book(
             else -> "یک صفحه بخون و یک نکته ازش بنویس."
         }
 
-    fun countdown(day: LocalDate): String {
+    fun upcomingExam(day: Long, minute: Int): Long {
+        val date = exam ?: return Long.MAX_VALUE
+        val start = examMinute ?: 1440
+        return if (date < day || date == day && start < minute) Long.MAX_VALUE
+        else date * 1440 + start
+    }
+
+    fun countdown(day: LocalDate, minute: Int? = null): String {
         val n = ChronoUnit.DAYS.between(day, LocalDate.ofEpochDay(exam ?: return ""))
         return when {
+            n == 0L && minute != null && examMinute != null -> {
+                val left = examMinute - minute
+                when {
+                    left < 0 -> "زمان شروع گذشت"
+                    left == 0 -> "الان وقت امتحانه!"
+                    left < 60 -> "${left.fa()} دقیقه تا امتحان"
+                    left % 60 == 0 -> "${(left / 60).fa()} ساعت تا امتحان"
+                    else -> "${(left / 60).fa()} ساعت و ${(left % 60).fa()} دقیقه تا امتحان"
+                }
+            }
             n == 0L -> "امروز امتحان داری"
             n < 0 -> "امتحان گذشت"
             else -> "${n.fa()} روز تا امتحان"

@@ -36,14 +36,13 @@ fun Hero() {
     val opts = s.options
     val today = s.events.filter { it.day == LocalDate.now().toEpochDay() }.sumOf { it.minutes }
     val navigate = go.current
-    val day = LocalDate.now().toEpochDay()
+    val now = java.time.Instant.ofEpochMilli(clock.current).atZone(java.time.ZoneId.systemDefault())
+    val day = now.toLocalDate().toEpochDay()
     val next =
         s.books
             .filter { it.book.progress < 100 }
             .minWithOrNull(
-                compareBy<ShelfBook> {
-                        it.book.exam?.takeIf { date -> date >= day } ?: Long.MAX_VALUE
-                    }
+                compareBy<ShelfBook> { it.book.upcomingExam(day, now.hour * 60 + now.minute) }
                     .thenByDescending { it.book.pinned }
                     .thenByDescending { it.book.progress }
             )

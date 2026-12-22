@@ -76,7 +76,7 @@ function render(){
  if($('#results'))list();
 }
 function home(){
- const next=data.books.filter(b=>progress(b)<100).sort((a,b)=>(a.exam>=day()?a.exam:1e9)-(b.exam>=day()?b.exam:1e9)||b.pinned-a.pinned||progress(b)-progress(a))[0];
+ const next=data.books.filter(b=>progress(b)<100).sort((a,b)=>SolarCalendar.rank(a)-SolarCalendar.rank(b)||b.pinned-a.pinned||progress(b)-progress(a))[0];
  const n=due().length;
  let tip=next?'«'+next.name+'» رو باز کن. '+(next.total?'از صفحهٔ '+fa(next.page+1)+' شروع کن.':'فقط یک صفحه بخون و یک نکته بنویس.'):n?fa(n)+' کارت آمادهٔ مروره. با یکی شروع کنیم؟':data.books.length?'مطالعهٔ همهٔ کتاب‌ها رو تموم کردی!':'اولین کتابت رو فقط با نوشتن اسمش به قفسه اضافه کن.';
  return `<div class="split"><div class="hero"><div class="stack"><h2>سلام، ${esc(data.first)}!</h2><p>${esc(tip)}</p>${next?btn('open:'+next.key,'ادامهٔ مطالعه','primary','nav_books'):n?btn('go:review','مرور امروز','primary','nav_review'):btn('add','یک کتاب تازه','primary','books')}</div>${art('owl','')}</div>
@@ -99,7 +99,10 @@ function list(){
  const books=data.books.filter(b=>key(b.name).includes(key(search))).sort((a,b)=>b.pinned-a.pinned||(order===1?a.name.localeCompare(b.name,'fa'):order===2?progress(b)-progress(a):0));
  $('#results').innerHTML=books.length?`<div class="shelf">${books.map(b=>`<div class="book"><div class="row"><b>${fa(progress(b))}٪</b>${btn('pin:'+b.key,b.pinned?'★ سنجاق شد':'☆ سنجاق','flat')}</div>${cover(b)}${btn('open:'+b.key,b.name,'flat')}${bar(progress(b))}${exam(b)}</div>`).join('')}</div>`:data.books.length?empty('کتابی پیدا نشد','نام کوتاه‌تری جست‌وجو کن.','ask'):empty('قفسه‌ات آماده است','کتاب تازه بساز یا از تنظیمات، پشتیبان اندروید را وارد کن.')+`<div class="actions" style="justify-content:center">${btn('add','افزودن اولین کتاب','primary','books')}${btn('load','ورود کتابخانه')}</div>`
 }
-function exam(b){if(b.exam==null)return '';const d=b.exam-day();return `<span class="badge hot">${d===0?'امروز امتحان داری':d>0?fa(d)+' روز تا امتحان':'امتحان گذشته'}</span>`}
+function exam(b){
+ if(b.exam==null)return '';
+ return `<div class="exam-badge"><b>${SolarCalendar.stamp(b.exam,b.examMinute)}</b><small data-countdown="${esc(b.key)}">${SolarCalendar.countdown(b)}</small></div>`
+}
 function details(){
  const b=book();
  return `<div class="row">${btn('go:books','→ بازگشت به قفسه','flat')}<div class="actions">${btn('edit','ویرایش کتاب','','pencil')}${btn('remove','حذف کتاب','danger')}</div></div>
@@ -123,17 +126,19 @@ function value(f,k){return String(f.get(k)||'').trim()}
 function editBook(b){
  const o=b||{name:'',key:id(),subject:-1,color:-1,cover:'',records:[],total:0,page:0,highest:0,pinned:false,finished:false,web:'',chapters:[]};
  let image=o.cover;
+ const schedule={exam:o.exam??null,examMinute:o.examMinute??null};
  dialog(b?'ویرایش کتاب':'افزودن کتاب',`<div class="actions"><div class="stack flex">${field('نام کتاب','name',o.name,'text','required autofocus maxlength="180"')}<label>موضوع${select('subject',[[-1,'خودکار'],...opts(topics)],o.subject)}</label><label>رنگ جلد${select('color',[[-1,'خودکار'],...opts(['آبی','فیروزه‌ای','سبز','بهاری','آسمانی','مرجانی','نارنجی','هلویی','دریایی','زرد','یشمی','آبی روشن','لاجوردی'])],o.color)}</label></div><div id="preview"></div></div>
  <label>عکس جلد<input id="file" type="file" accept="image/*"></label><button type="button" id="clear" class="flat">حذف عکس جلد</button>
  <div class="cols">${field('کل صفحات','total',o.total||'','text','inputmode="numeric"')}${field('صفحهٔ فعلی','page',o.page||'','text','inputmode="numeric"')}</div>
- ${field('تاریخ امتحان','exam',o.exam==null?'':new Date(o.exam*86400000).toISOString().slice(0,10),'date')}
+ <button class="exam-button" type="button" id="examButton"></button>
  <label>فصل‌ها، هر فصل در یک خط<textarea name="chapters">${esc(o.chapters.map(x=>x[0]).join('\n'))}</textarea></label>`,f=>{
  const name=value(f,'name'),total=+num(value(f,'total')),page=+num(value(f,'page'));
  if(!name||![total,page].every(n=>Number.isInteger(n)&&n>=0&&n<=1000000)||page>total)throw Error('نام و تعداد صفحه‌ها را بررسی کن.');
  const chapters=value(f,'chapters').split('\n').map(s=>s.trim()).filter(Boolean).map(t=>[t,o.chapters.find(x=>x[0]===t)?.[1]||false]);
- const obj={...o,name,total,page,cover:image,chapters,subject:+f.get('subject'),color:+f.get('color'),exam:f.get('exam')?Date.parse(f.get('exam'))/86400000:null};
+ const obj={...o,name,total,page,cover:image,chapters,subject:+f.get('subject'),color:+f.get('color'),...schedule};
  commit(()=>{if(!b){data.books.unshift(obj);data.xp+=10;search=''}else Object.assign(b,obj);award(b||obj)},'کتاب ذخیره شد')
  },'ذخیرهٔ کتاب');
+ SolarCalendar.bind($('#examButton'),schedule);
  const preview=()=>{const f=new FormData(modal.querySelector('form'));const name=value(f,'name');$('#preview').innerHTML=cover({name,subject:+f.get('subject'),color:+f.get('color'),cover:image},false);modal.querySelector('[name=subject] option').textContent='خودکار · '+topics[identify(name)];$('#clear').hidden=!image;$('#clear').style.display=image?'':'none'};
  modal.querySelector('form').oninput=preview;
  fileField(x=>{image=x;preview()});preview()
@@ -206,14 +211,22 @@ function settings(){return `<div class="panel stack">${section('پروفایل �
  <div class="panel stack">${section('برنامهٔ امروز','target')}<div class="row"><p>هدف ${fa(data.goal)} دقیقه · هر نوبت ${fa(data.focus)} دقیقه</p>${btn('goals','تنظیم زمان')}</div></div>
  <div class="panel stack">${section('انتقال بین ویندوز و اندروید','books')}<p>کتاب‌ها، فصل‌ها، نوت‌ها، تصاویر، صداها و فلش‌کارت‌ها را با فایل ZIP منتقل کن.</p>
  <div class="actions">${btn('save','ذخیرهٔ پشتیبان','primary')}${btn('load','ورود کتابخانه')}</div>
- <small>فقط کتاب‌های تازه اضافه می‌شوند. پروفایل، امتیازها و تایمر روی همین دستگاه می‌مانند. فایل پشتیبان رمزگذاری نمی‌شود.</small></div><p class="hint">درس‌یار برای ویندوز · ۱٫۰</p>`}
+ <small>فقط کتاب‌های تازه اضافه می‌شوند. پروفایل، امتیازها و تایمر روی همین دستگاه می‌مانند. فایل پشتیبان رمزگذاری نمی‌شود.</small></div><p class="hint">درس‌یار برای ویندوز · ۱٫۱</p>`}
 function updateTimer(){
  const t=$('#time');if(!t)return;
  const s=Math.max(0,Math.ceil((data.until?data.until-Date.now():data.left||data.focus*60000)/1000));
  t.textContent=fa([Math.floor(s/60),s%60].map(n=>String(n).padStart(2,'0')).join(':'))
 }
+let shownMinute=-1;
 function tick(){
  if(working||modal.open)return;
+ if(shownMinute!==Math.floor(Date.now()/60000)){
+  shownMinute=Math.floor(Date.now()/60000);
+  document.querySelectorAll('[data-countdown]').forEach(node=>{
+   const b=data.books.find(x=>x.key===node.dataset.countdown);
+   if(b)node.textContent=SolarCalendar.countdown(b)
+  })
+ }
  if(data.until&&data.until<=Date.now()){commit(()=>{data.days[day()]=done()+data.focus;data.xp+=data.focus+10;data.left=data.until=0},'آفرین! نوبت تمرکزت کامل شد.');return}
  updateTimer()
 }
@@ -248,7 +261,7 @@ function readZip(msg){
    check(Object.hasOwn(kinds,r.kind)&&str(r.front).trim());
    return {id:id(),kind:r.kind,front:r.front,back:str(r.back),page:str(r.page),chapter:str(r.chapter),tag:str(r.tag),color:integer(r.color,0,5),image:mediaUrl(r.image),audio:mediaUrl(r.audio,true),pinned:!!r.pinned,status:integer(r.status,0,2),difficulty:integer(r.difficulty,0,2),answered:!!r.answered,due:integer(r.due,0,Number.MAX_SAFE_INTEGER),interval:integer(r.interval,0,90),reviewed:integer(r.reviewed,0,2147483647)}
   }).reverse();
-  books.unshift({key:b.key,name:b.name,subject:integer(b.subject,-1,13),color:integer(b.color,-1,12),cover:mediaUrl(b.cover),total:integer(b.total,0,2147483647),page:integer(b.page,0,b.total),highest:integer(b.highest,b.page,2147483647),pinned:!!b.pinned,web:str(b.web),exam:b.exam==null?null:integer(b.exam,-719162,2932896),finished:!!b.finished,chapters,records});
+  books.unshift({key:b.key,name:b.name,subject:integer(b.subject,-1,13),color:integer(b.color,-1,12),cover:mediaUrl(b.cover),total:integer(b.total,0,2147483647),page:integer(b.page,0,b.total),highest:integer(b.highest,b.page,2147483647),pinned:!!b.pinned,web:str(b.web),exam:b.exam==null?null:integer(b.exam,-719162,2932896),examMinute:b.exam==null||b.examMinute==null?null:integer(b.examMinute,0,1439),finished:!!b.finished,chapters,records});
   seen.add(b.key)
  }
  if(!books.length){tell('کتاب تازه‌ای در فایل نبود.');return}

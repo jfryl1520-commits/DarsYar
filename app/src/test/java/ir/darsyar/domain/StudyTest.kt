@@ -53,6 +53,12 @@ class StudyTest {
         assertEquals(50, Book(chapters = listOf(Chapter("الف", true), Chapter("ب"))).progress)
         val date = LocalDate.of(2026, 1, 1)
         assertEquals("۲ روز تا امتحان", Book(exam = date.plusDays(2).toEpochDay()).countdown(date))
+        val timed = Book(exam = date.toEpochDay(), examMinute = 575)
+        assertEquals("۵ دقیقه تا امتحان", timed.countdown(date, 570))
+        assertEquals("الان وقت امتحانه!", timed.countdown(date, 575))
+        assertEquals("زمان شروع گذشت", timed.countdown(date, 580))
+        assertEquals("امروز امتحان داری", timed.copy(examMinute = null).countdown(date, 580))
+        assertEquals(Long.MAX_VALUE, timed.upcomingExam(date.toEpochDay(), 576))
     }
 
     @Test

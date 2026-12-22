@@ -1,0 +1,30 @@
+.exam-button,.exam-summary{display:flex;align-items:center;text-align:right;gap:14px;padding:13px 17px;border-radius:20px;background:linear-gradient(120deg,#ddf7ff,#eaf7ff);border:1px solid #c6e7fa;box-shadow:0 4px #d1eafa}
+.exam-button span,.exam-summary div{flex:1}
+.exam-button img:first-child,.exam-summary img{width:49px;height:49px}
+.exam-button small,.exam-summary small{display:block;color:#126560;font-size:15px}
+.exam-badge{background:#fff3d4;border-radius:14px;padding:6px 12px;color:#7a451b;text-align:center;font-size:14px}
+.exam-badge small{display:block;color:#9e4b17;font-weight:bold}
+.planner{width:min(500px,95vw);padding:17px 20px 21px;background:#f6fcff;max-height:96vh;overscroll-behavior:contain}
+.planner form{display:grid;gap:14px}
+.planner h2{font-size:21px}
+.exam-summary{background:linear-gradient(125deg,#d9f9e9,#c8f6fb);box-shadow:0 3px #a5e5e0;border:none;padding:10px 12px}
+.exam-summary button{background:white;color:#006e63;padding:8px 14px}
+.date-panel,.clock-panel{background:white;border-radius:20px;box-shadow:0 3px #d8eaf3;padding:10px 14px 14px;border:1px solid #dfeef7}
+.month-nav{display:grid;grid-template-columns:42px 1.3fr 1fr 42px;gap:8px;margin-bottom:8px}
+.month-nav select,.month-nav button{padding:5px;text-align:center;font-weight:bold;font-size:16px;background:#f0f8ff}
+.month-nav button{font-size:21px;background:#d8f2ff;color:#18578b}
+.dates{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;text-align:center}
+.dates b{font-size:14px;padding:4px;color:#51718b}
+.dates button{font-size:16px;height:38px;box-shadow:0 2px #d0e7f7;padding:0;border-radius:12px;background:#ecf7ff}
+.dates button:nth-child(7n){background:#ffe9e2;box-shadow:0 2px #ffcbbd;color:#ad4533}
+.dates b:last-child{color:#bb4539}
+.dates button.today{outline:2px solid #ffbc44;outline-offset:-2px}
+.dates button.picked,.clock-panel button.picked{background:#008775;color:white;box-shadow:0 3px #006a59}
+.clock-panel{padding:12px 14px 14px;background:#fff4d9;border-color:#ffe8b3;box-shadow:0 3px #f4dfb6}
+.hhmm,#presets{display:flex;align-items:center;gap:7px}
+.hhmm input{text-align:center;border-radius:13px;padding:5px 0;font-weight:bold;font-size:19px;width:70px;background:white;border-color:#f6dfa6;color:#153e61}
+.hhmm input::placeholder{font-size:14px}
+#presets{margin-top:10px;justify-content:space-between}
+#presets button{font-size:14px;color:#844c0c;flex:1;padding:6px 8px;background:white;box-shadow:0 2px #f2d89e;white-space:nowrap;border-radius:12px}
+#presets button.picked{color:#fff;background:#008775;box-shadow:0 2px #005e52}
+@media(max-height:760px){.planner form{gap:10px}.dates button{height:33px}.dates{gap:5px}.planner{padding-block:10px 16px}.exam-summary,.date-panel,.clock-panel{padding-block:7px 10px}.planner .actions{position:sticky;bottom:-15px;background:#f6fcff;padding:6px 0 10px}}

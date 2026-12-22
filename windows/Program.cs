@@ -13,7 +13,7 @@ using Microsoft.Web.WebView2.Core;
 
 [assembly: AssemblyTitle("درس‌یار")]
 [assembly: AssemblyProduct("DarsYar Desktop")]
-[assembly: AssemblyVersion("1.0.0.0")]
+[assembly: AssemblyVersion("1.1.0.0")]
 
 static class Program {
     public static string Root, Files;
@@ -26,7 +26,7 @@ static class Program {
         Test = args.Contains("--self-test");
         Root = Test ? Path.Combine(Path.GetTempPath(), "DarsYar-test-" + Guid.NewGuid())
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DarsYar");
-        Files = Path.Combine(Root, "app-1.0");
+        Files = Path.Combine(Root, "app-1.1");
         using (var mutex = new Mutex(true, Test ? Guid.NewGuid().ToString() : @"Local\DarsYar.Desktop", out created)) {
             if (!created) {
                 MessageBox.Show("درس‌یار باز است. از نوار وظیفه به آن برگرد.", "درس‌یار");

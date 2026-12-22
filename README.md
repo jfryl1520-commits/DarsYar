@@ -7,19 +7,19 @@
 </p>
 
 <p align="center" dir="rtl">
-  <strong>اندروید ۱٫۱٫۲ و ویندوز ۱٫۰</strong> · اگر معماری گوشی‌ات را نمی‌دانی، Universal را بگیر.
+  <strong>اندروید ۱٫۲ و ویندوز ۱٫۱</strong> · اگر معماری گوشی‌ات را نمی‌دانی، Universal را بگیر.
 </p>
 
 <p align="center">
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.1.2/DarsYar-1.1.2-universal.apk"><img width="265" src="docs/install.png" alt="دانلود Universal (2.23 MB)"></a>
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/windows-v1.0/DarsYar-Windows.exe"><img width="265" src="docs/windows.png" alt="دانلود ویندوز ۶۴ بیتی (1.09 MB)"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-universal.apk"><img width="265" src="docs/install.png" alt="دانلود Universal (2.25 MB)"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/windows-v1.1/DarsYar-Windows.exe"><img width="265" src="docs/windows.png" alt="دانلود ویندوز ۶۴ بیتی (1.09 MB)"></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.1.2/DarsYar-1.1.2-arm64-v8a.apk"><img width="166" src="docs/arm64-v8a.png" alt="دانلود arm64-v8a (2.13 MB)"></a>
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.1.2/DarsYar-1.1.2-armeabi-v7a.apk"><img width="166" src="docs/armeabi-v7a.png" alt="دانلود armeabi-v7a (2.13 MB)"></a>
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.1.2/DarsYar-1.1.2-x86_64.apk"><img width="166" src="docs/x86_64.png" alt="دانلود x86_64 (2.13 MB)"></a>
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.1.2/DarsYar-1.1.2-x86.apk"><img width="166" src="docs/x86.png" alt="دانلود x86 (2.13 MB)"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-arm64-v8a.apk"><img width="166" src="docs/arm64-v8a.png" alt="دانلود arm64-v8a (2.15 MB)"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-armeabi-v7a.apk"><img width="166" src="docs/armeabi-v7a.png" alt="دانلود armeabi-v7a (2.15 MB)"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-x86_64.apk"><img width="166" src="docs/x86_64.png" alt="دانلود x86_64 (2.15 MB)"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-x86.apk"><img width="166" src="docs/x86.png" alt="دانلود x86 (2.15 MB)"></a>
 </p>
 
 <p align="center" dir="rtl">
