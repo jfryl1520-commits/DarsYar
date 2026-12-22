@@ -7,11 +7,12 @@
 </p>
 
 <p align="center" dir="rtl">
-  <strong>دانلود درس‌یار ۱٫۱٫۲</strong> · اگر معماری گوشی‌ات را نمی‌دانی، Universal را بگیر.
+  <strong>اندروید ۱٫۱٫۲ و ویندوز ۱٫۰</strong> · اگر معماری گوشی‌ات را نمی‌دانی، Universal را بگیر.
 </p>
 
 <p align="center">
   <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.1.2/DarsYar-1.1.2-universal.apk"><img width="265" src="docs/install.png" alt="دانلود Universal (2.23 MB)"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/windows-v1.0/DarsYar-Windows.exe"><img width="265" src="docs/windows.png" alt="دانلود ویندوز ۶۴ بیتی (1.09 MB)"></a>
 </p>
 
 <p align="center">
@@ -22,5 +23,5 @@
 </p>
 
 <p align="center" dir="rtl">
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/tag/v1.1.2">همهٔ فایل‌ها</a> · <a href="GUIDE.fa.md">راهنمای استفاده و ساخت</a> · <a href="https://github.com/jfryl1520-commits/DarsYar/archive/refs/heads/main.zip">دانلود سورس</a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases">همهٔ فایل‌ها</a> · <a href="GUIDE.fa.md">راهنمای اندروید</a> · <a href="windows/README.md">راهنمای ویندوز</a> · <a href="https://github.com/jfryl1520-commits/DarsYar/archive/refs/heads/main.zip">دانلود سورس</a>
 </p>
