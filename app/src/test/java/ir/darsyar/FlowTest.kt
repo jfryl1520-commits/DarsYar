@@ -9,6 +9,7 @@ import ir.darsyar.data.Archive
 import ir.darsyar.data.settings
 import ir.darsyar.domain.Kind
 import ir.darsyar.domain.Profile
+import ir.darsyar.ui.decode
 import ir.darsyar.ui.drawPages
 import java.io.File
 import kotlinx.coroutines.flow.first
@@ -18,6 +19,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -99,11 +101,40 @@ class FlowTest {
         val name = ui.onNode(hasSetTextAction() and hasText("نام کتاب"))
         name.performTextInput("فیزیک")
         name.assert(hasText("فیزیک"))
+        val activity = ui.activity
+        val uri = Uri.parse("content://gallery.test/images/42")
+        val bytes = activity.resources.openRawResource(R.drawable.owl).use { it.readBytes() }
+        shadowOf(activity.contentResolver).registerInputStream(uri, bytes.inputStream())
+        tap("عکس جلد")
+        ui.runOnIdle {
+            val shadow = shadowOf(activity)
+            val picker = shadow.nextStartedActivityForResult
+            shadow.receiveResult(
+                picker.intent,
+                android.app.Activity.RESULT_OK,
+                android.content.Intent().setData(uri),
+            )
+        }
+        ui.waitUntil(15000) {
+            org.robolectric.shadows.ShadowLooper.idleMainLooper()
+            ui.onAllNodesWithText("حذف عکس").fetchSemanticsNodes().isNotEmpty()
+        }
+        ui.onNode(hasSetTextAction() and hasText("کل صفحات")).performTextInput("10")
         tap("ذخیرهٔ کتاب")
         ui.onNodeWithText("ذخیرهٔ کتاب").assertDoesNotExist()
         awaitState { vm.state.value.books.isNotEmpty() }
+        val cover = vm.state.value.books.single().book.image
+        assertArrayEquals(bytes, File(cover).readBytes())
+        val thumb = requireNotNull(decode(cover, 200))
+        assertTrue(thumb.width in 1..300)
+        thumb.recycle()
+        ui.activityRule.scenario.recreate()
+        ui.waitForIdle()
         ui.onNodeWithTag("shelf").performScrollToNode(hasText("فیزیک"))
         tap("فیزیک")
+        tap("صفحهٔ ۱ رو خوندم")
+        awaitState { vm.state.value.books.single().book.page == 1 }
+        assertEquals(cover, vm.state.value.books.single().book.image)
         tap("افزودن نوت جدید")
         ui.onAllNodes(hasSetTextAction())[0].performTextInput("سرعت")
         ui.onAllNodes(hasSetTextAction())[1].performTextInput("مسافت تقسیم بر زمان")
@@ -121,7 +152,8 @@ class FlowTest {
         val zip = Uri.fromFile(File(ctx.cacheDir, "export.zip"))
         Archive.write(ctx, zip, s.books, s.items)
         val restored = Archive.read(ctx, zip).library.single()
-        assertEquals(s.books.single().book, restored.first)
+        assertEquals(s.books.single().book.copy(image = restored.first.image), restored.first)
+        assertArrayEquals(bytes, File(restored.first.image).readBytes())
         assertEquals(s.items.single().entry, restored.second.single())
         var pages = 0
         val bitmap =

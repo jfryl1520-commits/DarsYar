@@ -219,7 +219,12 @@ fun Shelf(home: Boolean = false) {
                                     }
                                     if (b.exam != null) Hint(b.countdown(LocalDate.now()), Danger)
                                     if (b.image.isNotBlank())
-                                        Text(b.name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        Text(
+                                            b.name,
+                                            Modifier.clickable { navigate("book/${item.id}") },
+                                            maxLines = 2,
+                                            overflow = TextOverflow.Ellipsis,
+                                        )
                                     Cover(
                                         b,
                                         Modifier.widthIn(max = 158.dp)
@@ -358,6 +363,7 @@ fun Cover(b: Book, mod: Modifier) {
 fun BookEditor(row: ShelfBook, close: () -> Unit) {
     val vm = model.current
     var b by rememberSaveable { mutableStateOf(row.book) }
+    var loadingCover by remember { mutableStateOf(false) }
     var chapter by rememberSaveable { mutableStateOf("") }
     val ctx = LocalContext.current
     Sheet(if (row.id == 0L) "افزودن کتاب جدید" else "ویرایش کتاب", close) {
@@ -379,7 +385,12 @@ fun BookEditor(row: ShelfBook, close: () -> Unit) {
                 Swatch(c, b.color == i) { b = b.copy(color = i, image = "") }
             }
         }
-        PhotoPicker(b.image, false) { b = b.copy(image = it) }
+        PhotoPicker(b.image, camera = false, onBusy = { loadingCover = it }) {
+            b = b.copy(image = it)
+        }
+        if (b.image.isNotBlank() && !loadingCover) {
+            Hint("عکس روی جلد قرار گرفت. برای نگه‌داشتنش «ذخیرهٔ کتاب» را بزن.", Teal)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Box(Modifier.weight(1f)) {
                 Field("کل صفحات", if (b.total == 0) "" else b.total.fa(), number = true) {
@@ -447,17 +458,19 @@ fun BookEditor(row: ShelfBook, close: () -> Unit) {
             }
         }
         if (chapter.isNotBlank()) Action("افزودن فصل") { append() }
-        Action("ذخیرهٔ کتاب", true, R.drawable.done, Modifier.fillMaxWidth()) {
-            when {
-                b.name.isBlank() -> vm.say("نام کتاب را بنویس")
-                b.page > b.total -> vm.say("تعداد کل صفحات را بررسی کن")
-                else -> {
-                    append()
-                    vm.save(row.copy(book = b.copy(name = b.name.trim())))
-                    close()
+        if (loadingCover) LinearProgressIndicator(Modifier.fillMaxWidth())
+        else
+            Action("ذخیرهٔ کتاب", true, R.drawable.done, Modifier.fillMaxWidth()) {
+                when {
+                    b.name.isBlank() -> vm.say("نام کتاب را بنویس")
+                    b.page > b.total -> vm.say("تعداد کل صفحات را بررسی کن")
+                    else -> {
+                        append()
+                        vm.save(row.copy(book = b.copy(name = b.name.trim())))
+                        close()
+                    }
                 }
             }
-        }
     }
 }
 

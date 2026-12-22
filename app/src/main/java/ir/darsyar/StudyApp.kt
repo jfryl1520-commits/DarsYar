@@ -155,6 +155,11 @@ class StudyVM(app: Application) : AndroidViewModel(app) {
         repo.save(b)
         if (b.book.progress == 100 && !b.book.finished) say("آفرین! کتاب را تمام کردی.", true)
         else if (b.id == 0L) say("کتابت به قفسه اضافه شد!", true)
+        else if (b.book.page > b.book.highest)
+            say(
+                "آفرین! ${(b.book.page - b.book.highest).fa()} صفحه جلو رفتی.",
+                b.book.page % 5 == 0,
+            )
     }
 
     fun save(r: Record, quiet: Boolean = false) = change {

@@ -10,6 +10,8 @@ import androidx.compose.animation.core.*
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -18,6 +20,7 @@ import androidx.compose.ui.draw.*
 import androidx.compose.ui.geometry.*
 import androidx.compose.ui.graphics.*
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.*
 import androidx.compose.ui.text.font.*
 import androidx.compose.ui.text.style.*
@@ -162,21 +165,22 @@ class MainActivity : ComponentActivity() {
                                 )
                             val icons =
                                 listOf(
-                                    R.drawable.logo,
-                                    R.drawable.books,
-                                    R.drawable.recent,
-                                    R.drawable.chart,
-                                    R.drawable.gear,
+                                    R.drawable.nav_home,
+                                    R.drawable.nav_books,
+                                    R.drawable.nav_review,
+                                    R.drawable.nav_stats,
+                                    R.drawable.nav_settings,
                                 )
                             Row(
                                 Modifier.align(Alignment.BottomCenter)
-                                    .padding(10.dp)
+                                    .padding(horizontal = 7.dp, vertical = 8.dp)
                                     .widthIn(max = 600.dp)
                                     .fillMaxWidth()
                                     .shadow(10.dp, RoundedCornerShape(26.dp))
                                     .background(Color.White.copy(.96f), RoundedCornerShape(26.dp))
-                                    .border(1.dp, Color.White, RoundedCornerShape(26.dp))
-                                    .padding(5.dp)
+                                    .border(1.dp, Color(0xffc5e8f7), RoundedCornerShape(26.dp))
+                                    .selectableGroup()
+                                    .padding(4.dp)
                             ) {
                                 tabs.forEachIndexed { i, (dest, name) ->
                                     val active =
@@ -187,16 +191,23 @@ class MainActivity : ComponentActivity() {
                                         Modifier.weight(1f)
                                             .clip(RoundedCornerShape(21.dp))
                                             .background(if (active) Mint else Color.Transparent)
-                                            .clickable { jump(dest) }
-                                            .padding(vertical = 5.dp),
+                                            .selectable(selected = active, role = Role.Tab) {
+                                                jump(dest)
+                                            }
+                                            .padding(vertical = 4.dp),
                                         horizontalAlignment = Alignment.CenterHorizontally,
                                     ) {
-                                        Art(icons[i], 29)
+                                        Art(
+                                            icons[i],
+                                            if (active) 43 else 39,
+                                            Modifier.height(44.dp),
+                                        )
                                         Text(
                                             name,
-                                            fontSize = 11.sp,
+                                            fontSize = 13.sp,
+                                            lineHeight = 21.sp,
                                             fontWeight = FontWeight.Bold,
-                                            color = if (active) Teal else Muted,
+                                            color = if (active) Color(0xff006857) else Ink,
                                             maxLines = 1,
                                         )
                                     }

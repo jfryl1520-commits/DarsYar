@@ -45,10 +45,32 @@ val subjects =
 
 fun String.key() = lowercase().replace('ي', 'ی').replace('ك', 'ک').replace(Regex("[\\s‌_-]"), "")
 
-fun identify(name: String) =
-    listOf(12, 11, 2, 3, 1, 4, 0, 9, 10, 7, 8, 6, 5).firstOrNull {
-        Regex(subjects[it].words).containsMatchIn(name.key())
-    } ?: subjects.lastIndex
+private val specificTopics =
+    listOf(
+            12 to
+                "سیستمعامل|پیکربندی|نصبوراهاندازیسیستم|مدیریتشبکه|operatingsystem|tcp/ip|ccna|مسیریابی",
+            11 to "نقشهکشی|نقشهخوانی|ترسیمفنی|نقشههایفنی|سالیدورک|solidworks|technicaldrawing",
+            4 to
+                "برنامهنویسی|توسعهبرنامه|تولیدمحتوا|تولیدرسانه|طراحیوب|پایگاهداده|دانشفنیپایهکامپیوتر|تفکروسوادرسانه|فناوریاطلاعات|کاروفناوری|هوشمصنوعی|کاتلین|kotlin|javascript|اندروید|اندرویداستودیو|programming",
+            0 to "حسابان|انتگرال|مشتق|احتمال|تابع|معادلات|دیفرانسیل|geometry|statistics",
+            6 to "علوموفنونادبی|آرایههایادبی|نگارش|املا|دستورزبانفارسی",
+            5 to "زبانانگلیسی|زبانعمومی|زبانتخصصی|زبان[0-9]|vision[123]|prospect|مکالمهانگلیسی",
+            1 to "حرکتشناسی|الکترومغناطیس|الکتریسیته|دینامیک|ترمودینامیک",
+            2 to "استوکیومتری|جدولتناوبی|واکنشهایشیمیایی",
+            3 to "ژنتیک|بدنانسان|زیستشناسی|علومزیستی",
+            10 to "دینوزندگی|هدیههایآسمانی|پیامهایآسمانی|اصولعقاید|تعلیماتدینی",
+        )
+        .map { (id, words) -> id to Regex(words) }
+private val generalTopics =
+    listOf(12, 11, 2, 3, 1, 0, 9, 10, 7, 8, 6, 5, 4).map { it to Regex(subjects[it].words) }
+private val marks = Regex("[\\p{M}ـ\\u200e\\u200f]")
+
+fun identify(name: String): Int {
+    val title = name.key().digits().replace(marks, "")
+    return specificTopics.firstOrNull { it.second.containsMatchIn(title) }?.first
+        ?: generalTopics.firstOrNull { it.second.containsMatchIn(title) }?.first
+        ?: subjects.lastIndex
+}
 
 fun String.digits() = map { it.digitToIntOrNull()?.toString() ?: it.toString() }.joinToString("")
 
@@ -85,6 +107,14 @@ data class Book(
 
     val seed
         get() = name.hashCode() and Int.MAX_VALUE
+
+    fun nextStep(): String =
+        when {
+            progress == 100 -> "تمومش کردی! وقت مرور نکته‌هاست."
+            total > 0 -> "صفحهٔ ${(page + 1).fa()} رو بخون. فقط همین یک صفحه!"
+            chapters.any { !it.read } -> "از فصل «${chapters.first { !it.read }.name}» شروع کن."
+            else -> "یک صفحه بخون و یک نکته ازش بنویس."
+        }
 
     fun countdown(day: LocalDate): String {
         val n = ChronoUnit.DAYS.between(day, LocalDate.ofEpochDay(exam ?: return ""))
@@ -156,7 +186,8 @@ data class Entry(
 }
 
 data class Profile private constructor(val firstName: String, val lastName: String) {
-    val fullName get() = "$firstName $lastName"
+    val fullName
+        get() = "$firstName $lastName"
 
     companion object {
         private val spaces = Regex("[\\s\\p{Z}]+")

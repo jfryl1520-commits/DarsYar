@@ -9,6 +9,7 @@ import android.media.*
 import android.speech.RecognizerIntent
 import android.speech.tts.TextToSpeech
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts.*
 import androidx.compose.animation.*
 import androidx.compose.animation.core.*
@@ -48,6 +49,9 @@ fun decode(path: String, width: Int = 1280): Bitmap? =
     runCatching {
             val opts = BitmapFactory.Options().apply { inJustDecodeBounds = true }
             BitmapFactory.decodeFile(path, opts)
+            if (opts.outWidth <= 0 || opts.outHeight <= 0 || width <= 0) return null
+            // Android leaves inSampleSize at zero until explicitly set.
+            opts.inSampleSize = 1
             while (maxOf(opts.outWidth, opts.outHeight) / opts.inSampleSize > width * 1.5) opts
                 .inSampleSize *= 2
             opts.inJustDecodeBounds = false
@@ -78,12 +82,15 @@ fun decode(path: String, width: Int = 1280): Bitmap? =
 
 @Composable
 fun Photo(path: String, mod: Modifier = Modifier, fit: Boolean = false) {
+    var failed by remember(path) { mutableStateOf(false) }
     val image by
         produceState<ImageBitmap?>(null, path) {
+            value = null
             value =
                 withContext(Dispatchers.IO) {
                     decode(path, if (fit) 1600 else 480)?.asImageBitmap()
                 }
+            failed = value == null
         }
     image?.let {
         Image(
@@ -92,11 +99,34 @@ fun Photo(path: String, mod: Modifier = Modifier, fit: Boolean = false) {
             mod.clip(RoundedCornerShape(14.dp)),
             contentScale = if (fit) ContentScale.Fit else ContentScale.Crop,
         )
-    } ?: Hint("در حال خواندن تصویر")
+    }
+        ?: Box(mod, contentAlignment = Alignment.Center) {
+            if (failed) Hint("تصویر باز نشد. دوباره انتخابش کن.", Ink)
+            else CircularProgressIndicator(Modifier.size(24.dp))
+        }
+}
+
+internal fun importImage(ctx: Context, uri: android.net.Uri): String {
+    val out = file(ctx, "img")
+    try {
+        requireNotNull(ctx.contentResolver.openInputStream(uri)).use { source ->
+            out.outputStream().use { source.copyTo(it) }
+        }
+        requireNotNull(decode(out.path, 200)).recycle()
+        return out.path
+    } catch (e: Exception) {
+        out.delete()
+        throw e
+    }
 }
 
 @Composable
-fun PhotoPicker(path: String, camera: Boolean = true, change: (String) -> Unit) {
+fun PhotoPicker(
+    path: String,
+    camera: Boolean = true,
+    onBusy: (Boolean) -> Unit = {},
+    change: (String) -> Unit,
+) {
     val ctx = LocalContext.current
     val vm = model.current
     val scope = rememberCoroutineScope()
@@ -106,33 +136,42 @@ fun PhotoPicker(path: String, camera: Boolean = true, change: (String) -> Unit) 
         rememberLauncherForActivityResult(TakePicture()) { ok ->
             if (ok) change(capture) else if (capture.isNotEmpty()) File(capture).delete()
         }
-    val gallery =
-        rememberLauncherForActivityResult(GetContent()) { uri ->
-            if (uri != null)
-                scope.launch {
-                    busy = true
-                    val result =
-                        withContext(Dispatchers.IO) {
-                            runCatching {
-                                    val out = file(ctx, "img")
-                                    requireNotNull(ctx.contentResolver.openInputStream(uri)).use {
-                                        source ->
-                                        out.outputStream().use { source.copyTo(it) }
-                                    }
-                                    requireNotNull(decode(out.path, 200)).recycle()
-                                    out.path
-                                }
-                                .getOrNull()
-                        }
+    val latestChange by rememberUpdatedState(change)
+    val selected: (android.net.Uri?) -> Unit = { uri ->
+        if (uri != null && !busy) {
+            busy = true
+            onBusy(true)
+            scope.launch {
+                try {
+                    val result = withContext(Dispatchers.IO) { importImage(ctx, uri) }
+                    latestChange(result)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    vm.say("عکس باز نشد. از «فایل‌ها» تصویر دیگری انتخاب کن.")
+                } finally {
                     busy = false
-                    if (result != null) change(result) else vm.say("این تصویر باز نشد")
+                    onBusy(false)
                 }
+            }
         }
+    }
+    val gallery = rememberLauncherForActivityResult(PickVisualMedia(), selected)
+    val documents = rememberLauncherForActivityResult(OpenDocument(), selected)
+    fun openFiles() {
+        runCatching { documents.launch(arrayOf("image/*")) }
+            .onFailure { vm.say("فایل‌ها در دسترس نیست") }
+    }
     if (camera && path.isNotEmpty()) Photo(path, Modifier.fillMaxWidth().height(170.dp), true)
-    if (busy) LinearProgressIndicator()
+    if (busy) {
+        LinearProgressIndicator(Modifier.fillMaxWidth())
+        Hint("در حال آماده‌سازی عکس…")
+        return
+    }
     Rail {
         Action(if (camera) "گالری" else "عکس جلد", id = R.drawable.books) {
-            runCatching { gallery.launch("image/*") }.onFailure { vm.say("گالری در دسترس نیست") }
+            runCatching { gallery.launch(PickVisualMediaRequest(PickVisualMedia.ImageOnly)) }
+                .onFailure { openFiles() }
         }
         if (camera)
             Action("دوربین") {
@@ -144,6 +183,7 @@ fun PhotoPicker(path: String, camera: Boolean = true, change: (String) -> Unit) 
                     .onFailure { vm.say("دوربین در دسترس نیست") }
             }
         if (path.isNotBlank()) Action("حذف عکس", danger = true) { change("") }
+        Action("فایل‌ها") { openFiles() }
     }
 }
 

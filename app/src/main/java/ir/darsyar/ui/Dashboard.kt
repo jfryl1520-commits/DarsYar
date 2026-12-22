@@ -36,10 +36,24 @@ fun Hero() {
     val opts = s.options
     val today = s.events.filter { it.day == LocalDate.now().toEpochDay() }.sumOf { it.minutes }
     val navigate = go.current
+    val day = LocalDate.now().toEpochDay()
+    val next =
+        s.books
+            .filter { it.book.progress < 100 }
+            .minWithOrNull(
+                compareBy<ShelfBook> {
+                        it.book.exam?.takeIf { date -> date >= day } ?: Long.MAX_VALUE
+                    }
+                    .thenByDescending { it.book.pinned }
+                    .thenByDescending { it.book.progress }
+            )
+    val due = s.items.count { it.entry.ready && it.entry.due <= clock.current }
     var message by rememberSaveable { mutableIntStateOf(0) }
     val words =
         listOf(
             if (today >= opts.goal) "آفرین! به هدف امروز رسیدی."
+            else if (next != null) "«${next.book.name}» • ${next.book.nextStep()}"
+            else if (due > 0) "${due.fa()} کارت برای امروز داری. با یکی شروع کنیم؟"
             else "هر صفحه، یه قدم به رؤیات نزدیک‌تر!",
             "روی کارت مرور بزن تا جواب را ببینی.",
             "یه نفس عمیق، بعد فقط یک صفحه!",
@@ -92,6 +106,17 @@ fun Hero() {
                 Bar(today.toFloat() / opts.goal)
             }
             Art(R.drawable.pencil, 24)
+        }
+        if (next != null || due > 0) {
+            Spacer(Modifier.height(8.dp))
+            Action(
+                if (next != null) "ادامهٔ مطالعه" else "مرور ${due.fa()} کارت امروز",
+                true,
+                if (next != null) R.drawable.nav_books else R.drawable.nav_review,
+                Modifier.fillMaxWidth(),
+            ) {
+                navigate(if (next != null) "book/${next.id}" else "review")
+            }
         }
     }
 }

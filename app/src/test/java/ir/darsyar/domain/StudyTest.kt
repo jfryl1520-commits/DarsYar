@@ -35,6 +35,14 @@ class StudyTest {
             .forEachIndexed { i, name -> assertEquals(name, i, identify(name)) }
         assertEquals(12, identify("شبکه‌های کامپیوتری"))
         assertEquals(4, identify("C++"))
+        assertEquals(1, identify("دینامیک"))
+        assertEquals(4, identify("توسعهٔ برنامه‌سازی و پایگاه داده"))
+        assertEquals(12, identify("نصب و راه‌اندازی سیستم‌های رایانه‌ای"))
+        assertEquals(0, identify("آمار و احتمال"))
+        assertEquals(5, identify("زبان ۲"))
+        assertEquals(6, identify("علوم و فنون ادبی"))
+        assertEquals(11, identify("نقشه‌خوانی"))
+        assertTrue(Book(total = 12, page = 5).nextStep().contains("۶"))
         assertEquals("123", "١۲3".digits())
     }
 

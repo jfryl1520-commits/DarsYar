@@ -68,6 +68,11 @@ fun Details(row: ShelfBook, back: () -> Unit) {
                         Bar(b.progress / 100f)
                     }
                 }
+                if (b.total > 0 && b.page < b.total) {
+                    Action("صفحهٔ ${(b.page + 1).fa()} رو خوندم", id = R.drawable.done) {
+                        vm.save(row.copy(book = b.copy(page = b.page + 1)))
+                    }
+                }
                 Rail {
                     Action("ثبت مطالعه و ویرایش", true, R.drawable.pencil) { edit = true }
                     Action("حذف کتاب", danger = true) { del = true }
@@ -281,6 +286,7 @@ fun EntryEditor(r: Record, close: () -> Unit) {
     val q = e.kind == Kind.QUESTION
     val ch = books.find { it.id == id }?.book?.chapters.orEmpty()
     var recording by remember { mutableStateOf(false) }
+    var loadingPhoto by remember { mutableStateOf(false) }
     Sheet((if (r.id == 0L) "افزودن " else "ویرایش ") + e.kind.title, close) {
         if (r.id == 0L && e.kind == Kind.CARD)
             Picker("کتاب", books.map { it.book.name }, books.indexOfFirst { it.id == id }) {
@@ -327,26 +333,28 @@ fun EntryEditor(r: Record, close: () -> Unit) {
                 }
             }
         Field("برچسب", e.tag) { e = e.copy(tag = it) }
-        PhotoPicker(e.image) { e = e.copy(image = it) }
+        PhotoPicker(e.image, onBusy = { loadingPhoto = it }) { e = e.copy(image = it) }
         if (n) Recorder(e.audio, { recording = it }) { e = e.copy(audio = it) }
-        Action("ذخیره", true, R.drawable.done, Modifier.fillMaxWidth()) {
-            when {
-                recording -> vm.say("اول ضبط را تمام کن")
-                e.front.isBlank() ||
-                    (!q && !e.ready && (!n || e.audio.isBlank() && e.image.isBlank())) ->
-                    vm.say("متن لازم را بنویس")
-                else -> {
-                    if (e.front != r.entry.front || e.back != r.entry.back)
-                        e = e.copy(due = 0, interval = 0)
-                    vm.save(
-                        r.copy(
-                            bookId = id,
-                            entry = e.copy(front = e.front.trim(), back = e.back.trim()),
+        if (loadingPhoto) LinearProgressIndicator(Modifier.fillMaxWidth())
+        else
+            Action("ذخیره", true, R.drawable.done, Modifier.fillMaxWidth()) {
+                when {
+                    recording -> vm.say("اول ضبط را تمام کن")
+                    e.front.isBlank() ||
+                        (!q && !e.ready && (!n || e.audio.isBlank() && e.image.isBlank())) ->
+                        vm.say("متن لازم را بنویس")
+                    else -> {
+                        if (e.front != r.entry.front || e.back != r.entry.back)
+                            e = e.copy(due = 0, interval = 0)
+                        vm.save(
+                            r.copy(
+                                bookId = id,
+                                entry = e.copy(front = e.front.trim(), back = e.back.trim()),
+                            )
                         )
-                    )
-                    close()
+                        close()
+                    }
                 }
             }
-        }
     }
 }
