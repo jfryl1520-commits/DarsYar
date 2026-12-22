@@ -1,0 +1,15 @@
+<resources>
+<style name="Base" parent="android:style/Theme.Material.Light.NoActionBar">
+    <item name="android:windowBackground">#F1FAFF</item>
+    <item name="android:statusBarColor">#F1FAFF</item>
+    <item name="android:windowLightStatusBar">true</item>
+    <item name="android:navigationBarColor">#F1FAFF</item>
+    <item name="android:windowLightNavigationBar">true</item>
+    <item name="android:fontFamily">@font/vazir</item>
+</style>
+<style name="Start" parent="Theme.SplashScreen">
+    <item name="windowSplashScreenBackground">#E2F9FF</item>
+    <item name="windowSplashScreenAnimatedIcon">@drawable/logo</item>
+    <item name="postSplashScreenTheme">@style/Base</item>
+</style>
+</resources>
