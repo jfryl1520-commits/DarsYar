@@ -13,10 +13,12 @@ using Microsoft.Web.WebView2.Core;
 
 [assembly: AssemblyTitle("درس‌یار")]
 [assembly: AssemblyProduct("DarsYar Desktop")]
-[assembly: AssemblyVersion("1.1.0.0")]
+[assembly: AssemblyVersion("1.2.0.0")]
 
 static class Program {
     public static string Root, Files;
+    public static readonly string Cpu =
+        System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture.ToString().ToLowerInvariant();
     public static bool Test;
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     static extern bool SetProcessDpiAwarenessContext(IntPtr context);
@@ -26,7 +28,7 @@ static class Program {
         Test = args.Contains("--self-test");
         Root = Test ? Path.Combine(Path.GetTempPath(), "DarsYar-test-" + Guid.NewGuid())
             : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "DarsYar");
-        Files = Path.Combine(Root, "app-1.1");
+        Files = Path.Combine(Root, "app-1.2", Cpu);
         using (var mutex = new Mutex(true, Test ? Guid.NewGuid().ToString() : @"Local\DarsYar.Desktop", out created)) {
             if (!created) {
                 MessageBox.Show("درس‌یار باز است. از نوار وظیفه به آن برگرد.", "درس‌یار");
@@ -82,7 +84,10 @@ class Desktop : Form {
     }
     async void Open(object sender,EventArgs args) {
         try {
-            CoreWebView2Environment.SetLoaderDllFolderPath(Program.Files);
+            var loader = Path.Combine(Program.Files, "native", Program.Cpu);
+            if (!File.Exists(Path.Combine(loader, "WebView2Loader.dll")))
+                throw new PlatformNotSupportedException("نسخهٔ سازگار با این سیستم را دانلود کنید. " + Program.Cpu);
+            CoreWebView2Environment.SetLoaderDllFolderPath(loader);
             var env=await CoreWebView2Environment.CreateAsync(null,Path.Combine(Program.Root,"Browser"));
             await view.EnsureCoreWebView2Async(env);
             var core=view.CoreWebView2;
@@ -108,7 +113,7 @@ class Desktop : Form {
                         SaveArchive(zip,test);
                         var copy=ReadArchive(zip);
                         if(copy.manifest!=test.manifest || copy.assets[0]!="QUJD")throw new Exception("ZIP test failed");
-                        File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"desktop-test.txt"),"OK WebView2, assets, local data and ZIP");
+                        File.WriteAllText(Path.Combine(AppDomain.CurrentDomain.BaseDirectory,"desktop-test.txt"),"OK "+Program.Cpu+" WebView2, assets, local data and ZIP");
                     } catch(Exception err){Program.Fail(err);}
                     Close();
                 };

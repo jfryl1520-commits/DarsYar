@@ -7,12 +7,11 @@
 </p>
 
 <p align="center" dir="rtl">
-  <strong>اندروید ۱٫۲ و ویندوز ۱٫۱</strong> · اگر معماری گوشی‌ات را نمی‌دانی، Universal را بگیر.
+  <strong>اندروید ۱٫۲</strong> · اگر معماری گوشی‌ات را نمی‌دانی، Universal را بگیر.
 </p>
 
 <p align="center">
   <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-universal.apk"><img width="265" src="docs/install.png" alt="دانلود Universal (2.25 MB)"></a>
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/windows-v1.1/DarsYar-Windows.exe"><img width="265" src="docs/windows.png" alt="دانلود ویندوز ۶۴ بیتی (1.09 MB)"></a>
 </p>
 
 <p align="center">
@@ -20,6 +19,17 @@
   <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-armeabi-v7a.apk"><img width="166" src="docs/armeabi-v7a.png" alt="دانلود armeabi-v7a (2.15 MB)"></a>
   <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-x86_64.apk"><img width="166" src="docs/x86_64.png" alt="دانلود x86_64 (2.15 MB)"></a>
   <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-x86.apk"><img width="166" src="docs/x86.png" alt="دانلود x86 (2.15 MB)"></a>
+</p>
+
+<p align="center" dir="rtl">
+  <strong>ویندوز ۱٫۲</strong> · <a href="https://github.com/jfryl1520-commits/DarsYar/releases/tag/windows-v1.2">کدام نسخه برای کامپیوتر من مناسب است؟</a>
+</p>
+
+<p align="center">
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/windows-v1.2/DarsYar-Windows-universal.exe"><img width="176" src="docs/win-universal.png" alt="ویندوز Universal · انتخاب خودکار"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/windows-v1.2/DarsYar-Windows-x64.exe"><img width="176" src="docs/win-x64.png" alt="ویندوز x64 · Intel / AMD · 64-bit"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/windows-v1.2/DarsYar-Windows-x86.exe"><img width="176" src="docs/win-x86.png" alt="ویندوز x86 · Intel / AMD · 32-bit"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/windows-v1.2/DarsYar-Windows-arm64.exe"><img width="176" src="docs/win-arm64.png" alt="ویندوز ARM64 · Windows on ARM"></a>
 </p>
 
 <p align="center" dir="rtl">

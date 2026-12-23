@@ -211,7 +211,7 @@ function settings(){return `<div class="panel stack">${section('پروفایل �
  <div class="panel stack">${section('برنامهٔ امروز','target')}<div class="row"><p>هدف ${fa(data.goal)} دقیقه · هر نوبت ${fa(data.focus)} دقیقه</p>${btn('goals','تنظیم زمان')}</div></div>
  <div class="panel stack">${section('انتقال بین ویندوز و اندروید','books')}<p>کتاب‌ها، فصل‌ها، نوت‌ها، تصاویر، صداها و فلش‌کارت‌ها را با فایل ZIP منتقل کن.</p>
  <div class="actions">${btn('save','ذخیرهٔ پشتیبان','primary')}${btn('load','ورود کتابخانه')}</div>
- <small>فقط کتاب‌های تازه اضافه می‌شوند. پروفایل، امتیازها و تایمر روی همین دستگاه می‌مانند. فایل پشتیبان رمزگذاری نمی‌شود.</small></div><p class="hint">درس‌یار برای ویندوز · ۱٫۱</p>`}
+ <small>فقط کتاب‌های تازه اضافه می‌شوند. پروفایل، امتیازها و تایمر روی همین دستگاه می‌مانند. فایل پشتیبان رمزگذاری نمی‌شود.</small></div><p class="hint">درس‌یار برای ویندوز · ۱٫۲</p>`}
 function updateTimer(){
  const t=$('#time');if(!t)return;
  const s=Math.max(0,Math.ceil((data.until?data.until-Date.now():data.left||data.focus*60000)/1000));
