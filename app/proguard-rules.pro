@@ -6,3 +6,5 @@
     public <init>(android.content.Context, androidx.work.WorkerParameters);
 }
 -keep class ir.darsyar.StudyVM { public <init>(android.app.Application); }
+-dontwarn org.bouncycastle.**
+-dontwarn com.gemalto.jp2.JP2Decoder

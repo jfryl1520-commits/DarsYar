@@ -11,8 +11,14 @@ import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.*
 
-class StudyApp : Application(), Configuration.Provider {
+open class StudyApp : Application(), Configuration.Provider {
     override val workManagerConfiguration by lazy { Configuration.Builder().build() }
+
+    override fun onCreate() {
+        super.onCreate()
+        Edition.load(this)
+    }
+
     val repo by lazy { Repository(this) }
 }
 
@@ -137,6 +143,10 @@ class StudyVM(app: Application) : AndroidViewModel(app) {
         } catch (e: Exception) {
             say("فایل خروجی درس‌یار خوانده نشد")
         }
+    }
+
+    init {
+        change { repo.installEdition() }
     }
 
     private fun change(action: suspend () -> Unit) {

@@ -7,11 +7,15 @@
 </p>
 
 <p align="center" dir="rtl">
-  <strong>اندروید ۱٫۲</strong> · اگر معماری گوشی‌ات را نمی‌دانی، Universal را بگیر.
+  <strong>اندروید ۱٫۴</strong> · ۱۴ کتاب آفلاین دهم شبکه و نرم‌افزار، آزمون زبان و پاسخ‌نامهٔ تشریحی
 </p>
 
 <p align="center">
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-universal.apk"><img width="265" src="docs/install.png" alt="دانلود Universal (2.25 MB)"></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.4/DarsYar-1.4-universal.apk"><strong>📥 دانلود برنامه برای اندروید · Universal · ۱۱۲ مگابایت</strong></a>
+</p>
+
+<p align="center" dir="rtl">
+  <strong>نسخهٔ قبلی اندروید ۱٫۲</strong> · بدون کتاب‌های همراه · <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.2/DarsYar-1.2-universal.apk">Universal</a>
 </p>
 
 <p align="center">

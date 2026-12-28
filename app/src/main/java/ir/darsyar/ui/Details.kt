@@ -33,7 +33,9 @@ fun Details(row: ShelfBook, back: () -> Unit) {
     val b = row.book
     var edit by rememberSaveable { mutableStateOf(false) }
     var del by rememberSaveable { mutableStateOf(false) }
-    var kind by rememberSaveable { mutableStateOf(Kind.NOTE) }
+    var kind by rememberSaveable {
+        mutableStateOf(if (Edition.file(b)?.id == Edition.ENGLISH) Kind.QUESTION else Kind.NOTE)
+    }
     var chapters by rememberSaveable { mutableStateOf(false) }
     var draft by rememberSaveable { mutableStateOf<Record?>(null) }
     var query by rememberSaveable { mutableStateOf("") }
@@ -67,6 +69,7 @@ fun Details(row: ShelfBook, back: () -> Unit) {
                         Bar(b.progress / 100f)
                     }
                 }
+                Edition.file(b)?.let { CourseFiles(row, it) }
                 if (b.total > 0 && b.page < b.total) {
                     Action("صفحهٔ ${(b.page + 1).fa()} رو خوندم", id = R.drawable.done) {
                         vm.save(row.copy(book = b.copy(page = b.page + 1)))
@@ -131,6 +134,7 @@ fun Details(row: ShelfBook, back: () -> Unit) {
                 ) {
                     draft = Record(bookId = row.id, entry = Entry(kind = kind))
                 }
+                if (kind == Kind.QUESTION) ExamTools(row.id, result.map { it.entry })
                 if (group.isNotEmpty()) {
                     if (kind == Kind.NOTE) PdfButton(b.name, group.map { it.entry })
                     Field("جست‌وجو", query) { query = it }
@@ -148,6 +152,8 @@ fun Details(row: ShelfBook, back: () -> Unit) {
                 )
             }
         items(result, key = { it.id }) { r -> EntryCard(r) { draft = r } }
+        if (kind == Kind.QUESTION && result.any { it.entry.ready })
+            item { QuizButton(result.map { it.entry }.filter { it.ready }) }
     }
     if (edit) BookEditor(row) { edit = false }
     if (del)
@@ -213,10 +219,12 @@ fun EntryCard(r: Record, edit: () -> Unit) {
             )
         if (e.pinned) Hint("★  سنجاق‌شده", Teal)
         Title(e.front, size = 17)
+        e.pdf?.let { OpenSheet(it) }
         if (e.location.isNotBlank()) Hint(e.location)
         if (e.image.isNotBlank())
             Photo(e.image, Modifier.fillMaxWidth().height(170.dp).clickable { large = true }, true)
         if (e.ready) Text(e.back)
+        Edition.task(e)?.let { Hint(it.explanation) }
         Rail {
             Action(if (e.ready) "ویرایش" else "ثبت پاسخ", !e.ready, R.drawable.pencil) { edit() }
             Action(if (e.pinned) "برداشتن" else "سنجاق", id = R.drawable.star) {
@@ -298,7 +306,14 @@ fun EntryEditor(r: Record, close: () -> Unit) {
         Field(if (n) "متن نوت" else if (q) "پاسخ (اختیاری)" else "پشت کارت", e.back, true) {
             e = e.copy(back = it, status = if (it.isBlank()) 0 else maxOf(1, e.status))
         }
-        if (n) Dictate { e = e.copy(back = (e.back + " " + it).trim()) }
+        if (n || q)
+            Dictate {
+                e =
+                    e.copy(
+                        back = (e.back + " " + it).trim(),
+                        status = if (q) maxOf(1, e.status) else e.status,
+                    )
+            }
         if (q) {
             Picker(
                 "سطح سختی",

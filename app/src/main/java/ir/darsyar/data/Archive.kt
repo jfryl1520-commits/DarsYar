@@ -50,6 +50,7 @@ internal object Archive {
                         .put("color", e.color)
                         .put("image", file(e.image))
                         .put("audio", file(e.audio))
+                        .put("pdf", file(e.pdf.orEmpty()))
                         .put("pinned", e.pinned)
                         .put("difficulty", e.difficulty)
                         .put("status", e.status)
@@ -158,6 +159,7 @@ internal object Archive {
                                             color = x.getInt("color"),
                                             image = path(x.getString("image")),
                                             audio = path(x.getString("audio")),
+                                            pdf = path(x.optString("pdf")).ifEmpty { null },
                                             pinned = x.getBoolean("pinned"),
                                             difficulty = x.getInt("difficulty"),
                                             status = x.getInt("status"),

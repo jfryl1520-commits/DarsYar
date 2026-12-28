@@ -89,7 +89,7 @@ interface LibraryDao {
 
 @Database(
     entities = [ShelfBook::class, Record::class, Event::class],
-    version = 2,
+    version = 3,
     exportSchema = false,
 )
 @TypeConverters(Chapters::class)
@@ -98,6 +98,13 @@ abstract class Library : RoomDatabase() {
 }
 
 internal val Context.settings by preferencesDataStore("preferences")
+
+internal val addQuestionPdf =
+    object : androidx.room.migration.Migration(2, 3) {
+        override fun migrate(db: androidx.sqlite.db.SupportSQLiteDatabase) {
+            db.execSQL("ALTER TABLE entries ADD COLUMN pdf TEXT")
+        }
+    }
 
 internal val addExamTime =
     object : androidx.room.migration.Migration(1, 2) {
@@ -109,7 +116,7 @@ internal val addExamTime =
 class Repository(private val context: Context) {
     private val db =
         Room.databaseBuilder(context, Library::class.java, "study.db")
-            .addMigrations(addExamTime)
+            .addMigrations(addExamTime, addQuestionPdf)
             .build()
     private val dao = db.dao()
     val books = dao.books()
@@ -136,6 +143,17 @@ class Repository(private val context: Context) {
                 p[remaining] ?: 0,
                 Profile.from(p[firstName].orEmpty(), p[lastName].orEmpty()),
             )
+        }
+
+    suspend fun installEdition() =
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            if (Edition.books.isEmpty()) return@withContext
+            val prefs = context.getSharedPreferences("private-library", Context.MODE_PRIVATE)
+            if (prefs.getBoolean("alavi-1", false)) return@withContext
+            db.withTransaction {
+                if (dao.contains("school-210289") == 0) Edition.insert(context, dao, books.first())
+            }
+            prefs.edit().putBoolean("alavi-1", true).apply()
         }
 
     suspend fun saveProfile(profile: Profile) {
@@ -249,6 +267,7 @@ class Repository(private val context: Context) {
                                 dao.save(Record(bookId = id, entry = e))
                                 inserted.add(e.image)
                                 inserted.add(e.audio)
+                                e.pdf?.let { inserted.add(it) }
                             }
                             count++
                         }

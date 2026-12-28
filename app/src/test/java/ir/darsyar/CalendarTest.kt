@@ -53,7 +53,7 @@ class CalendarTest {
         }
         val upgraded =
             Room.databaseBuilder(ctx, Library::class.java, file)
-                .addMigrations(addExamTime)
+                .addMigrations(addExamTime, addQuestionPdf)
                 .allowMainThreadQueries()
                 .build()
         try {

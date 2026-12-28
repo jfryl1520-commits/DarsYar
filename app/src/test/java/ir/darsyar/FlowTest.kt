@@ -26,7 +26,7 @@ import org.robolectric.annotation.GraphicsMode
 
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(sdk = [35], qualifiers = "w412dp-h900dp")
+@Config(application = EmptyStudyApp::class, sdk = [35], qualifiers = "w412dp-h900dp")
 class FlowTest {
     @get:Rule val ui = createAndroidComposeRule<MainActivity>()
 
@@ -184,5 +184,12 @@ class FlowTest {
             "دو",
             vm.state.value.items.single { it.entry.kind == Kind.QUESTION }.entry.back,
         )
+    }
+}
+
+class EmptyStudyApp : StudyApp() {
+    override fun onCreate() {
+        super.onCreate()
+        getSharedPreferences("private-library", 0).edit().putBoolean("alavi-1", true).commit()
     }
 }

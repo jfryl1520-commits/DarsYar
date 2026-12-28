@@ -189,14 +189,20 @@ fun PhotoPicker(
 
 @Composable
 fun Dictate(append: (String) -> Unit) {
-    val vm = model.current
+    val ctx = LocalContext.current
+    var error by rememberSaveable { mutableStateOf("") }
+    var lang by rememberSaveable { mutableStateOf("fa-IR") }
     val speech =
         rememberLauncherForActivityResult(StartActivityForResult()) { res ->
             val words =
                 res.data?.getStringArrayListExtra(RecognizerIntent.EXTRA_RESULTS)?.firstOrNull()
-            if (words != null) append(words) else vm.say("گفتاری دریافت نشد")
+            if (!words.isNullOrBlank()) {
+                append(words)
+                error = ""
+            } else error = "صدا دریافت نشد. زبان گفتار و بستهٔ صوتی گوشی را بررسی کن."
         }
-    Action("گفتار به متن", id = R.drawable.magic) {
+    fun launchSpeech() {
+        error = ""
         runCatching {
                 speech.launch(
                     Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH).apply {
@@ -204,14 +210,34 @@ fun Dictate(append: (String) -> Unit) {
                             RecognizerIntent.EXTRA_LANGUAGE_MODEL,
                             RecognizerIntent.LANGUAGE_MODEL_FREE_FORM,
                         )
-                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, "fa-IR")
-                        putExtra(RecognizerIntent.EXTRA_PREFER_OFFLINE, true)
-                        putExtra(RecognizerIntent.EXTRA_PROMPT, "فارسی صحبت کن")
+                        putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang)
+                        putExtra(
+                            RecognizerIntent.EXTRA_PROMPT,
+                            if (lang == "fa-IR") "فارسی صحبت کن" else "Speak English",
+                        )
                     }
                 )
             }
-            .onFailure { vm.say("سرویس تشخیص گفتار فارسی روی گوشی در دسترس نیست") }
+            .onFailure { error = "سرویس گفتار گوشی فعال نیست. از میکروفون صفحه‌کلید استفاده کن." }
     }
+    val permission =
+        rememberLauncherForActivityResult(RequestPermission()) { granted ->
+            if (granted) launchSpeech() else error = "برای ورود صوتی، دسترسی میکروفون را فعال کن."
+        }
+    Rail {
+        listOf("fa-IR" to "گفتار فارسی", "en-US" to "گفتار انگلیسی").forEach { (code, label) ->
+            Action(label, id = R.drawable.magic) {
+                lang = code
+                if (
+                    ctx.checkSelfPermission(android.Manifest.permission.RECORD_AUDIO) ==
+                        PackageManager.PERMISSION_GRANTED
+                )
+                    launchSpeech()
+                else permission.launch(android.Manifest.permission.RECORD_AUDIO)
+            }
+        }
+    }
+    if (error.isNotBlank()) Hint(error, Danger)
 }
 
 @Composable

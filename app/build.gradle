@@ -11,8 +11,8 @@ android {
         applicationId 'ir.darsyar.study'
         minSdk 26
         targetSdk 35
-        versionCode 5
-        versionName '1.2'
+        versionCode 7
+        versionName '1.4'
         resourceConfigurations += ['fa', 'en']
     }
     buildTypes {
@@ -65,3 +65,10 @@ dependencies {
     testImplementation 'org.robolectric:robolectric:4.14.1'
     testImplementation 'androidx.compose.ui:ui-test-junit4:1.7.6'
 }
+dependencies { implementation('com.tom-roush:pdfbox-android:2.0.27.0') { transitive = false } }
+
+if (providers.gradleProperty('studyAssets').isPresent()) {
+    android.sourceSets.main.assets.srcDir(providers.gradleProperty('studyAssets').get())
+}
+// Keep Robolectric application state isolated between the bundled and empty library tests.
+android.testOptions.unitTests.all { forkEvery = 1 }

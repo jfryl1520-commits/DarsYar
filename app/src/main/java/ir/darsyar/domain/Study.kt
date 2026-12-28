@@ -163,6 +163,7 @@ data class Entry(
     val color: Int = 0,
     val image: String = "",
     val audio: String = "",
+    val pdf: String? = null,
     val pinned: Boolean = false,
     val difficulty: Int = 1,
     val status: Int = 0,
