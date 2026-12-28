@@ -225,6 +225,7 @@ fun EntryCard(r: Record, edit: () -> Unit) {
             Photo(e.image, Modifier.fillMaxWidth().height(170.dp).clickable { large = true }, true)
         if (e.ready) Text(e.back)
         Edition.task(e)?.let { Hint(it.explanation) }
+        if (e.kind == Kind.QUESTION && e.pdf == null) TeacherButton(e)
         Rail {
             Action(if (e.ready) "ویرایش" else "ثبت پاسخ", !e.ready, R.drawable.pencil) { edit() }
             Action(if (e.pinned) "برداشتن" else "سنجاق", id = R.drawable.star) {

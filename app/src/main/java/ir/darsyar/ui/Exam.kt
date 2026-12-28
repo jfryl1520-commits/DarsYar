@@ -267,6 +267,7 @@ internal fun Quiz(items: List<Entry>, close: () -> Unit) {
                         Text("جواب تو: " + input.ifBlank { "سفید" })
                         Text("پاسخ درست: " + e.back)
                         if (t != null) Hint(t.explanation)
+                        TeacherButton(e, input)
                         if (input.isNotBlank())
                             Rail {
                                 Action(if (n == max) "تغییر به غلط" else "پذیرش پاسخ") {

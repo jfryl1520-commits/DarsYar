@@ -7,11 +7,11 @@
 </p>
 
 <p align="center" dir="rtl">
-  <strong>اندروید ۱٫۴</strong> · ۱۴ کتاب آفلاین دهم شبکه و نرم‌افزار، آزمون زبان و پاسخ‌نامهٔ تشریحی
+  <strong>اندروید ۱٫۵</strong> · دانلود تکی کتاب‌های ۱۴۰۵–۱۴۰۶، آزمون زبان و معلم هوش مصنوعی
 </p>
 
 <p align="center">
-  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.4/DarsYar-1.4-universal.apk"><strong>📥 دانلود برنامه برای اندروید · Universal · ۱۱۲ مگابایت</strong></a>
+  <a href="https://github.com/jfryl1520-commits/DarsYar/releases/download/v1.5/DarsYar-1.5-universal.apk"><strong>📥 دانلود برنامه برای اندروید · Universal</strong></a>
 </p>
 
 <p align="center" dir="rtl">

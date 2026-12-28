@@ -11,6 +11,9 @@ data class StudyFile(
     val subject: Int,
     val pages: Int,
     val color: Int,
+    val folder: String,
+    val size: Long,
+    val sha: String,
 )
 
 class PaperTask(val source: JSONObject) {
@@ -89,6 +92,9 @@ object Edition {
                     o.getInt("subject"),
                     o.getInt("pages"),
                     i % 13,
+                    o.getString("folder"),
+                    o.getLong("size"),
+                    o.getString("sha"),
                 )
             }
         val exam = root.getJSONArray("questions")

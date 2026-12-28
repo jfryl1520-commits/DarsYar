@@ -25,14 +25,60 @@ import kotlinx.coroutines.*
 fun CourseFiles(row: ShelfBook, course: StudyFile) {
     val vm = model.current
     var opened by rememberSaveable { mutableStateOf("") }
-    Action(
-        "مطالعهٔ کتاب • " + course.pages.fa() + " صفحه",
-        true,
-        R.drawable.books,
-        Modifier.fillMaxWidth(),
-    ) {
-        opened = course.id
+    val ctx = LocalContext.current
+    val scope = rememberCoroutineScope()
+    val file = course.local(ctx)
+    var ready by remember(course.id) { mutableStateOf(file.length() == course.size) }
+    var saving by remember { mutableStateOf<Job?>(null) }
+    var percent by remember { mutableIntStateOf(0) }
+    var message by remember { mutableStateOf("") }
+    var remove by remember { mutableStateOf(false) }
+    Hint("سال تحصیلی ۱۴۰۵–۱۴۰۶ • کد " + course.id.fa() + " • " + course.pages.fa() + " صفحه")
+    if (ready) {
+        Action("مطالعهٔ کتاب", true, R.drawable.books, Modifier.fillMaxWidth()) {
+            opened = course.id
+        }
+        TextButton(onClick = { remove = true }) { Text("حذف فایل دانلودشده") }
+    } else if (saving == null) {
+        val mb = java.lang.String.format(java.util.Locale.US, "%.1f", course.size / 1000000.0).fa()
+        Action(
+            "دانلود کتاب • " + mb + " مگابایت",
+            true,
+            R.drawable.books,
+            Modifier.fillMaxWidth(),
+        ) {
+            message = ""
+            percent = 0
+            saving =
+                scope.launch {
+                    try {
+                        course.fetch(ctx) { percent = it }
+                        ready = true
+                        opened = course.id
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        message =
+                            "دانلود کامل نشد. اینترنت، دسترسی به پایگاه کتاب‌های درسی و فضای گوشی را بررسی کن."
+                    } finally {
+                        saving = null
+                    }
+                }
+        }
+        Hint("از پایگاه کتاب‌های درسی دریافت می‌شود. بعد از دانلود می‌توانی آفلاین بخوانی.")
+    } else {
+        LinearProgressIndicator(progress = { percent / 100f }, modifier = Modifier.fillMaxWidth())
+        TextButton(onClick = { saving?.cancel() }) { Text("لغو دانلود • " + percent.fa() + "٪") }
     }
+    if (message.isNotEmpty()) Hint(message, Danger)
+    if (remove)
+        Confirm(
+            "فقط فایل کتاب از گوشی پاک شود؟ یادداشت‌ها و پیشرفتت می‌ماند.",
+            { remove = false },
+        ) {
+            if (file.delete() || !file.exists()) ready = false else message = "فایل حذف نشد."
+            remove = false
+        }
     if (course.id == Edition.ENGLISH) {
         Rail {
             Action("اصل امتحان") { opened = "paper" }
@@ -71,7 +117,8 @@ fun CourseReader(name: String, start: Int, count: Int, close: () -> Unit, mark: 
         try {
             bitmap =
                 withContext(Dispatchers.IO) {
-                    val file = File(ctx.cacheDir, "edition7-" + name + ".pdf")
+                    val book = Edition.books.firstOrNull { it.id == name }
+                    val file = book?.local(ctx) ?: File(ctx.cacheDir, "edition7-" + name + ".pdf")
                     if (!file.exists()) {
                         val tmp = File.createTempFile("read", ".pdf", ctx.cacheDir)
                         try {

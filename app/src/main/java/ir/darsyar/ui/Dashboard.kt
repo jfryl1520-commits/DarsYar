@@ -283,6 +283,7 @@ fun Settings() {
     LazyColumn(contentPadding = margins, verticalArrangement = Arrangement.spacedBy(14.dp)) {
         item { Title("تنظیمات", R.drawable.gear) }
         item { o.profile?.let { ProfileCard(it) } }
+        item { TeacherSettings() }
         item {
             Panel {
                 Setting("صدای موفقیت", o.sound) { vm.configure(o.copy(sound = it)) }
